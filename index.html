@@ -409,6 +409,14 @@ textarea{resize:vertical;min-height:58px;}
 .comp-group-name{font-size:10px;font-weight:600;color:var(--text-secondary);display:flex;align-items:center;gap:5px;}
 .comp-group-dot{width:6px;height:6px;border-radius:2px;flex-shrink:0;}
 .comp-group-pct{font-size:9px;color:var(--text-muted);font-weight:400;}
+/* Cabeçalho das categorias — indicadores % Fat. | % Desp. */
+.comp-group-header .comp-group-name{flex-wrap:wrap;min-width:0;}
+.comp-group-header .comp-group-total{flex-shrink:0;margin-left:8px;}
+.comp-group-label{font-weight:700;}
+.comp-group-pcts{font-size:9.5px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.comp-group-pct-fat{color:#15803D;}
+.comp-group-pct-sep{color:var(--text-muted);font-weight:400;margin:0 4px;}
+.comp-group-pct-desp{color:#DC2626;}
 .comp-group-total{font-size:12px;font-weight:700;color:var(--text-primary);letter-spacing:-.02em;}
 .comp-prog-bg{height:2px;background:var(--ink-100);border-radius:2px;overflow:hidden;margin-bottom:5px;}
 .comp-prog{height:100%;border-radius:2px;}
@@ -3595,15 +3603,21 @@ function PageHeader({icon,title,sub,actions,leftExtras}){
 }
 
 // ── COMP GROUP ──
-function CompGroup({label,color,total,totalGeral,items,expand,setExpand,emptyMsg}){
-  const pctVal=totalGeral>0?pct(total,totalGeral):0;
+function CompGroup({label,color,total,totalGeral,totalFat,items,expand,setExpand,emptyMsg}){
+  const pctVal=totalGeral>0?pct(total,totalGeral):0; // largura da barra — inalterada
+  // Indicadores textuais: cálculo sobre valores brutos, arredondamento só na exibição.
+  const fmtPct2=(num,den)=>{const n=Number(num),d=Number(den);if(!isFinite(n)||!isFinite(d)||d<=0)return'—';const r=n/d*100;return isFinite(r)?r.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%':'—';};
   return(
     <div className="comp-group">
       <div className="comp-group-header">
         <div className="comp-group-name">
           <div className="comp-group-dot" style={{background:color}}></div>
-          {label}
-          <span className="comp-group-pct">{pctVal}%</span>
+          <span className="comp-group-label">{label}</span>
+          <span className="comp-group-pcts">
+            <span className="comp-group-pct-fat">{fmtPct2(total,totalFat)} Fat.</span>
+            <span className="comp-group-pct-sep">|</span>
+            <span className="comp-group-pct-desp">{fmtPct2(total,totalGeral)} Desp.</span>
+          </span>
         </div>
         <div className="comp-group-total">{fmtFull(total)}</div>
       </div>
@@ -4687,10 +4701,10 @@ function Painel({entradas:entradasProp,contas:contasProp,dividas:dividasProp,ret
           </div>
         </div>
         <div className="comp-body comp-inner-4">
-          <CompGroup label="Despesas Fixas" color="#16a34a" total={totFixed} totalGeral={totalSaiMes} items={fixasAg} expand={expF} setExpand={setExpF} emptyMsg="Nenhuma despesa fixa"/>
-          <CompGroup label="Despesas Variáveis" color="#d97706" total={totVar} totalGeral={totalSaiMes} items={varAg} expand={expV} setExpand={setExpV} emptyMsg="Nenhuma despesa variável"/>
-          <CompGroup label="Fornecedores" color="#2979FF" total={totForn} totalGeral={totalSaiMes} items={fornAg} expand={expForn} setExpand={setExpForn} emptyMsg="Nenhum fornecedor"/>
-          <CompGroup label="Despesas Financeiras" color="#7c3aed" total={totFin} totalGeral={totalSaiMes} items={finAg} expand={expFin} setExpand={setExpFin} emptyMsg="Nenhuma despesa financeira"/>
+          <CompGroup label="Despesas Fixas" color="#16a34a" total={totFixed} totalGeral={totalSaiMes} totalFat={totalEnt} items={fixasAg} expand={expF} setExpand={setExpF} emptyMsg="Nenhuma despesa fixa"/>
+          <CompGroup label="Despesas Variáveis" color="#d97706" total={totVar} totalGeral={totalSaiMes} totalFat={totalEnt} items={varAg} expand={expV} setExpand={setExpV} emptyMsg="Nenhuma despesa variável"/>
+          <CompGroup label="Fornecedores" color="#2979FF" total={totForn} totalGeral={totalSaiMes} totalFat={totalEnt} items={fornAg} expand={expForn} setExpand={setExpForn} emptyMsg="Nenhum fornecedor"/>
+          <CompGroup label="Despesas Financeiras" color="#7c3aed" total={totFin} totalGeral={totalSaiMes} totalFat={totalEnt} items={finAg} expand={expFin} setExpand={setExpFin} emptyMsg="Nenhuma despesa financeira"/>
         </div>
       </div>
       </>}
